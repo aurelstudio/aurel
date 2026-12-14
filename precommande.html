@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Précommande — Coupe-vent — AUREL</title>
+
+<!-- Aperçu de lien (Instagram, iMessage, etc.) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Aurel">
+<meta property="og:title" content="Précommande — Coupe-vent — AUREL">
+<meta property="og:description" content="Deux coupe-vent en précommande. Aucun paiement en ligne : vous envoyez une demande.">
+<meta property="og:image" content="https://aurel.company/img/cv-kaki-face.jpg">
+<meta property="og:url" content="https://aurel.company/precommande.html">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon-32.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<link rel="stylesheet" href="style.css">
+<style>
+  /* Petits ajouts propres à la page de précommande, basés sur les variables du site */
+  .modeles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .modele{
+    padding:14px 12px;border:1px solid var(--trait);
+    font-family:var(--util);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+    transition:border-color .25s ease;
+  }
+  .modele:hover{border-color:var(--encre)}
+  .modele[aria-pressed="true"]{background:var(--encre);color:#fff;border-color:var(--encre)}
+  .infos{margin-top:12px;border-top:1px solid var(--trait)}
+  .infos div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:12px 0;border-bottom:1px solid var(--trait)}
+  .infos dt{font-family:var(--util);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--gris)}
+  .infos dd{font-size:13px;font-weight:300;text-align:right}
+  .a-renseigner{font-family:var(--util);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--rouge);white-space:nowrap}
+</style>
+</head>
+<body>
+
+<header class="entete pose">
+  <a href="index.html" class="logo">Aurel</a>
+  <nav class="nav">
+    <a class="lien-bureau" href="boutique.html">Boutique</a>
+    <a class="lien-bureau" href="index.html#archive">Archive</a>
+    <a class="lien-bureau" href="histoire.html">Notre histoire</a>
+    <button class="burger" id="burger" aria-controls="menu">Menu</button>
+    <a href="produit.html#panier" aria-label="Panier, 0 article" id="lienPanier">Panier (0)</a>
+  </nav>
+</header>
+
+<div class="menu" id="menu" aria-hidden="true">
+  <a href="index.html">Accueil</a>
+  <a href="boutique.html">Boutique</a>
+  <a href="index.html#archive">Archive</a>
+  <a href="histoire.html">Notre histoire</a>
+  <span class="etiquette">Instagram · @aurelstudio._</span>
+</div>
+
+
+<main>
+<section class="fiche">
+
+  <!-- Photo du modèle choisi -->
+  <div class="galerie">
+    <figure><img id="visuelModele" src="img/cv-kaki-face.jpg" alt="Coupe-vent kaki, grand visage dessiné sur toute la poitrine"></figure>
+  </div>
+
+  <!-- Panneau de précommande -->
+  <div class="panneau">
+    <span class="etiquette">Précommande — Coupe-vent</span>
+    <h1 class="fiche-titre">Coupe-vent<br><span id="titreModele">Kaki — Visage</span></h1>
+    <p class="prix" id="prix">85,00 €</p>
+    <p class="descriptif" id="descriptifModele">
+      Kaki, un visage dessiné en grand format sur toute la poitrine, moitié trait blanc, moitié silhouette noire.
+    </p>
+
+    <div class="bloc">
+      <span class="etiquette">Modèle</span>
+      <div class="modeles" role="group" aria-label="Choisir un modèle">
+        <button class="modele" type="button" data-model="cv03" aria-pressed="true">Kaki — Visage</button>
+        <button class="modele" type="button" data-model="cv01" aria-pressed="false">Blanc cassé</button>
+      </div>
+    </div>
+
+    <div class="bloc">
+      <span class="etiquette">Taille</span>
+      <div class="tailles" role="group" aria-label="Choisir une taille" id="tailles">
+        <button class="taille" type="button" data-taille="S" aria-pressed="false">S</button>
+        <button class="taille" type="button" data-taille="M" aria-pressed="false">M</button>
+        <button class="taille" type="button" data-taille="L" aria-pressed="false">L</button>
+        <button class="taille" type="button" data-taille="XL" aria-pressed="false">XL</button>
+      </div>
+    </div>
+
+    <div class="bloc">
+      <span class="etiquette">La précommande</span>
+      <dl class="infos">
+        <div><dt>Fin de la précommande</dt><dd id="infoDateFin"><span class="a-renseigner">à renseigner</span></dd></div>
+        <div><dt>Production lancée dès</dt><dd id="infoMinimum"><span class="a-renseigner">à renseigner</span></dd></div>
+        <div><dt>Livraison estimée</dt><dd id="infoDelai"><span class="a-renseigner">à renseigner</span></dd></div>
+        <div><dt>Paiement</dt><dd>Aucun paiement en ligne</dd></div>
+      </dl>
+    </div>
+
+    <div class="bloc" id="formulaire">
+      <span class="etiquette">Vos coordonnées</span>
+      <input class="champ" type="text" id="prenom" placeholder="Prénom" aria-label="Prénom" autocomplete="given-name" maxlength="60">
+      <input class="champ" type="email" id="email" placeholder="Adresse e-mail" aria-label="Adresse e-mail" autocomplete="email" maxlength="254">
+      <button class="bouton" type="button" id="envoyer">Envoyer ma demande</button>
+      <p class="etiquette" id="erreur" aria-live="polite" style="color:var(--rouge);margin-top:12px;display:none"></p>
+      <p class="paiement">Une demande, pas un achat : rien n'est payé aujourd'hui.</p>
+    </div>
+
+    <div class="bloc" id="confirmation" aria-live="polite" style="display:none">
+      <span class="etiquette">Demande enregistrée</span>
+      <p class="descriptif" id="confirmationTexte"></p>
+    </div>
+
+    <div class="bloc">
+      <details open>
+        <summary>Comment ça marche</summary>
+        <div class="corps">
+          1. Vous envoyez une demande : rien n'est payé, rien n'est dû.<br>
+          2. À la fin de la précommande, si le minimum est atteint, la production est lancée
+          et nous vous écrivons pour confirmer la commande et le paiement.<br>
+          3. Si le minimum n'est pas atteint, la production n'est pas lancée et rien ne vous est demandé.
+        </div>
+      </details>
+    </div>
+  </div>
+
+</section>
+</main>
+
+<footer class="pied">
+  <div class="pied-haut">
+    <span class="pied-logo">Aurel</span>
+    <div class="colonnes">
+      <div>
+        <span class="etiquette">Aurel</span>
+        <ul>
+          <li><a href="histoire.html">Notre histoire</a></li>
+        </ul>
+      </div>
+      <div>
+        <span class="etiquette">Boutique</span>
+        <ul>
+          <li><a href="produit.html">Fleur Bleue</a></li>
+          <li><a class="lien-bureau" href="index.html#archive">Archive</a></li>
+          <li><a href="aide.html#tailles">Guide des tailles</a></li>
+        </ul>
+      </div>
+      <div>
+        <span class="etiquette">Aide</span>
+        <ul>
+          <li><a href="aide.html#livraison">Livraison</a></li>
+          <li><a href="aide.html#retours">Retours</a></li>
+          <li><a href="aide.html#contact">Nous écrire</a></li>
+        </ul>
+      </div>
+      <div>
+        <span class="etiquette">Suivre</span>
+        <ul>
+          <li><a href="https://instagram.com/aurelstudio._">Instagram</a></li>
+          <li><a href="boutique.html#alerte">Alerte drop</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="pied-bas">
+    <span class="etiquette">Aurel — Bassin d'Arcachon</span>
+    <span class="etiquette">
+      <a href="legal.html#mentions" style="text-decoration:underline">Mentions légales</a> ·
+      <a href="legal.html#cgv" style="text-decoration:underline">CGV</a> ·
+      <a href="legal.html#confidentialite" style="text-decoration:underline">Confidentialité</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+// Badge panier (partagé avec la page produit)
+(function(){
+  try {
+    const p = JSON.parse(localStorage.getItem('aurel_panier')) || [];
+    const badge = document.getElementById('lienPanier');
+    if (badge) badge.textContent = `Panier (${p.length})`;
+  } catch(e){}
+})();
+
+// Menu mobile
+const menu = document.getElementById('menu');
+const burger = document.getElementById('burger');
+burger.addEventListener('click', () => {
+  const ouvert = menu.dataset.ouvert === 'true';
+  menu.dataset.ouvert = String(!ouvert);
+  menu.setAttribute('aria-hidden', String(ouvert));
+  burger.textContent = ouvert ? 'Menu' : 'Fermer';
+  document.body.classList.toggle('bloque', !ouvert);
+});
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+
+// ---------- Réglages de la précommande : le seul endroit à modifier ----------
+const PRIX_COUPE_VENT = 85;          // à confirmer
+const DATE_FIN_PRECOMMANDE = '';     // à remplir : la date telle qu'elle doit s'afficher
+const MINIMUM_COMMANDES = null;      // à remplir : nombre de précommandes pour lancer la production
+const DELAI_LIVRAISON = '';          // à remplir : le délai tel qu'il doit s'afficher
+// Tant qu'un réglage est vide, la page affiche « à renseigner » en rouge.
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC3XuO1s0XW95_DCEIRfiU7V6Nygm4pLc0",
+  authDomain: "aurel-coupevent.firebaseapp.com",
+  projectId: "aurel-coupevent",
+  storageBucket: "aurel-coupevent.firebasestorage.app",
+  messagingSenderId: "55621664951",
+  appId: "1:55621664951:web:f017f53791d8a5edfa8d32"
+};
+const db = getFirestore(initializeApp(firebaseConfig));
+
+// Mêmes numéros que le sondage : cv03 = Kaki — Visage, cv01 = Blanc cassé
+const MODELES = {
+  cv03: {
+    nom: 'Kaki — Visage',
+    image: 'img/cv-kaki-face.jpg',
+    alt: 'Coupe-vent kaki, grand visage dessiné sur toute la poitrine',
+    texte: 'Kaki, un visage dessiné en grand format sur toute la poitrine, moitié trait blanc, moitié silhouette noire.'
+  },
+  cv01: {
+    nom: 'Blanc cassé',
+    image: 'img/cv-beige.jpg',
+    alt: 'Coupe-vent blanc cassé, visage tracé en bordeaux sur le cœur',
+    texte: 'Blanc cassé, capuche doublée noir. Un visage tracé en fin trait bordeaux, sur le cœur.'
+  }
+};
+
+function prixAffiche(n){ return n.toFixed(2).replace('.', ',') + ' €'; } // 85 → « 85,00 € »
+function afficherReglage(id, valeur){
+  const dd = document.getElementById(id);
+  if (valeur) dd.textContent = valeur;
+  else dd.innerHTML = '<span class="a-renseigner">à renseigner</span>';
+}
+
+document.getElementById('prix').textContent = prixAffiche(PRIX_COUPE_VENT);
+afficherReglage('infoDateFin', DATE_FIN_PRECOMMANDE);
+afficherReglage('infoMinimum', MINIMUM_COMMANDES ? `${MINIMUM_COMMANDES} précommandes` : '');
+afficherReglage('infoDelai', DELAI_LIVRAISON);
+
+// ---------- Choix du modèle et de la taille ----------
+const boutonsModele = document.querySelectorAll('.modele');
+const boutonsTaille = document.querySelectorAll('#tailles .taille');
+let modeleChoisi = 'cv03';
+let tailleChoisie = null;
+
+function choisirModele(model){
+  const m = MODELES[model];
+  modeleChoisi = model;
+  boutonsModele.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.model === model)));
+  document.getElementById('titreModele').textContent = m.nom;
+  document.getElementById('descriptifModele').textContent = m.texte;
+  const visuel = document.getElementById('visuelModele');
+  visuel.src = m.image;
+  visuel.alt = m.alt;
+}
+boutonsModele.forEach(b => b.addEventListener('click', () => choisirModele(b.dataset.model)));
+
+boutonsTaille.forEach(b => b.addEventListener('click', () => {
+  boutonsTaille.forEach(x => x.setAttribute('aria-pressed', 'false'));
+  b.setAttribute('aria-pressed', 'true');
+  tailleChoisie = b.dataset.taille;
+}));
+
+// ---------- Envoi de la demande (aucun paiement : on enregistre seulement la demande) ----------
+const erreur = document.getElementById('erreur');
+const envoyer = document.getElementById('envoyer');
+function afficherErreur(message){
+  erreur.textContent = message;
+  erreur.style.display = 'block';
+}
+
+envoyer.addEventListener('click', async () => {
+  const prenom = document.getElementById('prenom').value.trim();
+  const email = document.getElementById('email').value.trim().toLowerCase();
+  if (!tailleChoisie) return afficherErreur('Choisissez une taille.');
+  if (!prenom) return afficherErreur('Indiquez votre prénom.');
+  if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)) return afficherErreur('Indiquez une adresse e-mail valide.');
+  erreur.style.display = 'none';
+  envoyer.textContent = 'Envoi…';
+  envoyer.disabled = true;
+  try {
+    await addDoc(collection(db, 'precommandes'), {
+      model: modeleChoisi,
+      size: tailleChoisie,
+      prenom: prenom,
+      email: email,
+      price: PRIX_COUPE_VENT,
+      createdAt: serverTimestamp()
+    });
+    document.getElementById('confirmationTexte').textContent =
+      `Merci ${prenom}. Votre demande est enregistrée : coupe-vent ${MODELES[modeleChoisi].nom}, taille ${tailleChoisie}. Nous vous écrirons à ${email}.`;
+    document.getElementById('formulaire').style.display = 'none';
+    document.getElementById('confirmation').style.display = '';
+  } catch (e) {
+    afficherErreur("Une erreur est survenue, réessayez ou écrivez-nous à aurel.messagerie@gmail.com.");
+    envoyer.textContent = 'Envoyer ma demande';
+    envoyer.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
