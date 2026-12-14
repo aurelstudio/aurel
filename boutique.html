@@ -91,12 +91,13 @@
       Les éditions partent en quelques jours. Laissez une adresse pour recevoir
       la date et l'heure du prochain drop — rien d'autre.
     </p>
-    <form id="alerteForm" style="display:flex;gap:0;margin-top:26px;max-width:420px">
+    <form id="alerteForm" novalidate style="display:flex;gap:0;margin-top:26px;max-width:420px">
       <label for="mail" class="etiquette" style="position:absolute;left:-9999px">Adresse e-mail</label>
-      <input id="mail" type="email" required placeholder="vous@exemple.fr"
+      <input id="mail" type="email" required placeholder="vous@exemple.fr" autocomplete="email"
         style="flex:1;padding:16px 14px;border:1px solid var(--trait);border-right:0;font-family:var(--util);font-size:12px;letter-spacing:.06em;background:#fff">
       <button class="bouton" id="alerteBouton" style="width:auto;margin:0;padding:16px 26px">M'inscrire</button>
     </form>
+    <p class="etiquette" id="alerteErreur" aria-live="polite" style="color:var(--rouge);margin-top:12px;display:none"></p>
   </section>
 
 </main>
@@ -149,10 +150,7 @@
   </div>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script>
-emailjs.init({ publicKey: "W385oKLCHGKsZocam" });
-
 // Badge panier (partagé avec la page produit)
 (function(){
   try {
@@ -162,28 +160,8 @@ emailjs.init({ publicKey: "W385oKLCHGKsZocam" });
   } catch(e){}
 })();
 
-// ---------- Alerte drop ----------
-const alerteForm = document.getElementById('alerteForm');
-const alerteBouton = document.getElementById('alerteBouton');
-const alerteInput = document.getElementById('mail');
-
-alerteForm.addEventListener('submit', (e) => {
-  e.preventDefault();
-  const email = alerteInput.value.trim();
-  if (!email) return;
-
-  alerteBouton.textContent = 'Envoi…';
-  alerteBouton.disabled = true;
-
-  emailjs.send('service_npj8uj8', 'template_7vz7imd', { email: email }).then(() => {
-    document.getElementById('alerteTexte').textContent = "Inscription enregistrée. On vous préviendra dès qu'une date est fixée.";
-    alerteForm.style.display = 'none';
-  }).catch(() => {
-    alerteBouton.textContent = "M'inscrire";
-    alerteBouton.disabled = false;
-    alert("Une erreur est survenue, réessayez ou écrivez-nous à aurel.messagerie@gmail.com.");
-  });
-});
+// Alerte drop : le formulaire ne recharge jamais la page (l'envoi est géré plus bas, avec Firebase)
+document.getElementById('alerteForm').addEventListener('submit', (e) => e.preventDefault());
 
 // Menu mobile
 const menu = document.getElementById('menu');
@@ -194,6 +172,54 @@ burger.addEventListener('click', () => {
   menu.setAttribute('aria-hidden', String(ouvert));
   burger.textContent = ouvert ? 'Menu' : 'Fermer';
   document.body.classList.toggle('bloque', !ouvert);
+});
+</script>
+
+<script type="module">
+// ---------- Alerte drop : l'adresse est enregistrée dans Firebase (collection alertes_drop) ----------
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC3XuO1s0XW95_DCEIRfiU7V6Nygm4pLc0",
+  authDomain: "aurel-coupevent.firebaseapp.com",
+  projectId: "aurel-coupevent",
+  storageBucket: "aurel-coupevent.firebasestorage.app",
+  messagingSenderId: "55621664951",
+  appId: "1:55621664951:web:f017f53791d8a5edfa8d32"
+};
+const db = getFirestore(initializeApp(firebaseConfig));
+
+const alerteForm = document.getElementById('alerteForm');
+const alerteBouton = document.getElementById('alerteBouton');
+const alerteInput = document.getElementById('mail');
+const alerteErreur = document.getElementById('alerteErreur');
+
+function afficherErreur(message){
+  alerteErreur.textContent = message;
+  alerteErreur.style.display = 'block';
+}
+
+alerteForm.addEventListener('submit', async () => {
+  const email = alerteInput.value.trim().toLowerCase();
+  if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)) {
+    afficherErreur('Indiquez une adresse e-mail valide.');
+    return;
+  }
+  alerteErreur.style.display = 'none';
+  alerteBouton.textContent = 'Envoi…';
+  alerteBouton.disabled = true;
+  try {
+    // Un document par adresse : se réinscrire met seulement la date à jour
+    const docId = email.replace(/[^a-z0-9]/g, '_');
+    await setDoc(doc(db, 'alertes_drop', docId), { email: email, createdAt: serverTimestamp() });
+    document.getElementById('alerteTexte').textContent = "Inscription enregistrée. On vous préviendra dès qu'une date est fixée.";
+    alerteForm.style.display = 'none';
+  } catch (e) {
+    alerteBouton.textContent = "M'inscrire";
+    alerteBouton.disabled = false;
+    afficherErreur("Une erreur est survenue, réessayez ou écrivez-nous à aurel.messagerie@gmail.com.");
+  }
 });
 </script>
 </body>
