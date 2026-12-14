@@ -224,6 +224,20 @@
 <script>
 emailjs.init({ publicKey: "W385oKLCHGKsZocam" });
 
+// ---------- Tarifs : le seul endroit à modifier ----------
+const PRIX_TSHIRT = 35;            // prix d'un T-shirt Fleur Bleue, en euros
+const FRAIS_LIVRAISON = 4.90;      // Colissimo suivi, en France
+const LIVRAISON_OFFERTE_DES = 70;  // livraison offerte à partir de ce montant
+
+// Une seule règle de calcul, pour le panier, le bouton « Réserver » et l'e-mail de commande
+function calculerTotaux(nbPieces){
+  const sousTotal = nbPieces * PRIX_TSHIRT;
+  const livraison = (nbPieces === 0 || sousTotal >= LIVRAISON_OFFERTE_DES) ? 0 : FRAIS_LIVRAISON;
+  return { sousTotal, livraison, total: sousTotal + livraison };
+}
+function montant(n){ return n.toFixed(2).replace('.', ','); } // 39.9 → "39,90"
+function prixAffiche(n){ return montant(n) + ' €'; }           // 39.9 → "39,90 €"
+
 // ---------- Sélection de taille ----------
 const tailles = document.querySelectorAll('.taille:not([disabled])');
 let choisie = null;
@@ -266,7 +280,7 @@ function majAffichagePanier(){
         <div class="infos">
           <h3>T-shirt Fleur Bleue</h3>
           <p class="etiquette" style="margin-top:6px">Taille ${it.taille}</p>
-          <p class="prix" style="margin-top:6px;font-size:12px">35,00 €</p>
+          <p class="prix" style="margin-top:6px;font-size:12px">${prixAffiche(PRIX_TSHIRT)}</p>
           <span class="retirer" data-idx="${idx}">Retirer</span>
         </div>
       </div>
@@ -278,9 +292,17 @@ function majAffichagePanier(){
       ecrirePanier(p);
     }));
   }
-  const sousTotal = items.length * 35;
-  const total = items.length ? sousTotal + 4.90 : 0;
-  document.getElementById('panierTotal').textContent = total.toFixed(2).replace('.',',') + ' €';
+  const { total } = calculerTotaux(items.length);
+  document.getElementById('panierTotal').textContent = prixAffiche(total);
+  majBoutonReserver();
+}
+
+// Le bouton « Réserver » affiche le vrai total (1 pièce si le panier est vide)
+function majBoutonReserver(){
+  const bouton = document.getElementById('reserver');
+  if (!bouton || bouton.disabled) return; // pendant l'envoi ou après confirmation, on garde le texte en place
+  const nbPieces = Math.max(lirePanier().length, 1);
+  bouton.textContent = 'Réserver — ' + prixAffiche(calculerTotaux(nbPieces).total);
 }
 
 document.getElementById('ajouterPanier').addEventListener('click', () => {
@@ -322,18 +344,16 @@ boutonReserver.addEventListener('click', () => {
   boutonReserver.textContent = 'Envoi en cours…';
   boutonReserver.disabled = true;
 
-  const items = panier.map(it => `T-shirt Fleur Bleue — Taille ${it.taille} — 35,00 €`).join('<br>');
-  const sousTotal = panier.length * 35;
-  const livraison = 4.90;
-  const total = sousTotal + livraison;
+  const items = panier.map(it => `T-shirt Fleur Bleue — Taille ${it.taille} — ${prixAffiche(PRIX_TSHIRT)}`).join('<br>');
+  const { sousTotal, livraison, total } = calculerTotaux(panier.length);
 
   emailjs.send('service_npj8uj8', 'template_t7w4tav', {
     prenom: prenom,
     email: email,
     items: items,
-    prix: sousTotal.toFixed(2).replace('.',','),
-    livraison: livraison.toFixed(2).replace('.',','),
-    total: total.toFixed(2).replace('.',','),
+    prix: montant(sousTotal),
+    livraison: montant(livraison),
+    total: montant(total),
     adresse: adresse,
     codePostal: codePostal,
     ville: ville
@@ -345,8 +365,8 @@ boutonReserver.addEventListener('click', () => {
     majAffichagePanier();
   }).catch(() => {
     statutReservation.textContent = 'Une erreur est survenue. Écrivez-nous directement à aurel.messagerie@gmail.com.';
-    boutonReserver.textContent = 'Réserver — 39,90 €';
     boutonReserver.disabled = false;
+    majBoutonReserver();
   });
 });
 
