@@ -89,6 +89,30 @@
   </div>
   <p class="etiquette" id="adminVide" style="display:none;margin-top:20px">Aucune inscription pour le moment.</p>
 
+  <!-- « Être prévenu » (bas de la boutique) : adresses enregistrées dans Firebase, collection alertes_drop -->
+  <h2 class="titre-page" style="margin-top:96px;font-size:clamp(22px,2.8vw,30px)">Être prévenu</h2>
+
+  <div class="admin-progres">
+    <span class="etiquette">Inscrits au prochain drop</span>
+    <p style="font-family:var(--display);font-size:40px;font-weight:700;margin-top:6px" id="alertesTotal">—</p>
+    <span class="etiquette">Adresses laissées en bas de la boutique</span>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+    <span class="etiquette">Détail des inscriptions</span>
+    <button class="bouton bouton--fin etiquette" id="alertesExport" style="width:auto;margin:0;color:var(--encre)">Exporter en CSV</button>
+  </div>
+
+  <div style="overflow-x:auto">
+    <table class="admin-table">
+      <thead>
+        <tr><th>Date</th><th>E-mail</th></tr>
+      </thead>
+      <tbody id="alertesTbody"></tbody>
+    </table>
+  </div>
+  <p class="etiquette" id="alertesMessage" style="display:none;margin-top:20px"></p>
+
 </main>
 
 <script type="module">
@@ -143,6 +167,7 @@ onAuthStateChanged(auth, (user) => {
     loginView.style.display = 'none';
     corpsView.style.display = '';
     chargerDonnees();
+    chargerAlertes();
   } else {
     loginView.style.display = '';
     corpsView.style.display = 'none';
@@ -208,6 +233,54 @@ async function chargerDonnees(){
     const a = document.createElement('a');
     a.href = url;
     a.download = `aurel-coupevent-interets-${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+}
+
+// « Être prévenu » : adresses laissées en bas de la boutique (collection alertes_drop)
+async function chargerAlertes(){
+  const total = document.getElementById('alertesTotal');
+  const tbody = document.getElementById('alertesTbody');
+  const message = document.getElementById('alertesMessage');
+  const rows = [];
+  try {
+    const snap = await getDocs(collection(db, 'alertes_drop'));
+    snap.forEach(d => rows.push(d.data()));
+  } catch (e) {
+    total.textContent = '—';
+    message.textContent = "Impossible de lire les inscriptions « Être prévenu ». Vérifie les règles Firestore.";
+    message.style.display = 'block';
+    return;
+  }
+
+  // Les plus récentes en premier (tri fait ici : pas besoin d'index Firestore)
+  const quand = r => (r.createdAt && r.createdAt.toDate ? r.createdAt.toDate() : null);
+  rows.sort((a, b) => (quand(b) || 0) - (quand(a) || 0));
+
+  total.textContent = rows.length;
+  message.textContent = 'Aucune inscription pour le moment.';
+  message.style.display = rows.length ? 'none' : 'block';
+  tbody.replaceChildren(...rows.map(r => {
+    const tr = document.createElement('tr');
+    const tdDate = document.createElement('td');
+    const tdEmail = document.createElement('td');
+    const d = quand(r);
+    tdDate.textContent = d ? d.toLocaleDateString('fr-FR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' }) : '—';
+    tdEmail.textContent = r.email || '—';
+    tr.append(tdDate, tdEmail);
+    return tr;
+  }));
+
+  document.getElementById('alertesExport').onclick = () => {
+    const lignes = [['Date','Email']];
+    rows.forEach(r => { const d = quand(r); lignes.push([d ? d.toISOString() : '', r.email || '']); });
+    const csv = lignes.map(l => l.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+    const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `aurel-etre-prevenu-${new Date().toISOString().slice(0,10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
