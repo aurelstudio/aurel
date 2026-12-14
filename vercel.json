@@ -1,0 +1,6 @@
+{
+  "redirects": [
+    { "source": "/coupe-vent.html", "destination": "/", "permanent": false },
+    { "source": "/coupe-vent", "destination": "/", "permanent": false }
+  ]
+}
