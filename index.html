@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="style.css">
 <style>
   /* Petits ajouts propres à la section coupe-vent, basés sur les variables du site */
-  .coupevent-grille{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,3vw,28px)}
+  .coupevent-grille{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(14px,3vw,28px);max-width:880px}
   .coupevent-carte{background:none;border:0;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit;display:block;width:100%}
   .coupevent-carte .visuel{display:block;aspect-ratio:4/5;overflow:hidden;background:#F2F2F2;margin-bottom:14px}
   .coupevent-carte .visuel img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
@@ -72,6 +72,14 @@
         </div>
       </div>
       <div class="bloc">
+        <span class="etiquette">À quel prix l'achèterais-tu ?</span>
+        <div class="tailles" role="group" aria-label="Choisir un prix" id="interetPrix">
+          <button class="taille" data-prix="75" type="button">75 €</button>
+          <button class="taille" data-prix="85" type="button">85 €</button>
+          <button class="taille" data-prix="95" type="button">95 €</button>
+        </div>
+      </div>
+      <div class="bloc">
         <span class="etiquette">E-mail</span>
         <input class="champ" type="email" id="interetEmail" placeholder="vous@exemple.fr" autocomplete="email">
       </div>
@@ -106,28 +114,24 @@
 <section class="section" id="coupevent">
   <div class="entete-section reveal">
     <span class="etiquette">Avant la production</span>
-    <span class="etiquette">Trois coupe-vent à l'étude</span>
+    <span class="etiquette">Deux coupe-vent à l'étude</span>
   </div>
 
   <div class="reveal" style="max-width:58ch;margin-bottom:clamp(28px,5vw,48px)">
     <p class="descriptif">
-      Trois coupe-vent sont à l'étude. Aucun paiement aujourd'hui — cliquez sur
+      Deux coupe-vent sont à l'étude. Aucun paiement aujourd'hui — cliquez sur
       une pièce pour voir le détail et nous dire si elle vous intéresse.
     </p>
   </div>
 
   <div class="coupevent-grille reveal">
-    <button class="coupevent-carte" type="button" data-model="cv01" data-nom="Coupe-vent — Beige">
-      <span class="visuel"><img src="img/cv-beige.jpg" alt="Coupe-vent beige, visage tracé en bordeaux sur la poitrine"></span>
-      <span class="etiquette">Beige</span>
-    </button>
-    <button class="coupevent-carte" type="button" data-model="cv02" data-nom="Coupe-vent — Kaki">
-      <span class="visuel"><img src="img/cv-kaki.jpg" alt="Coupe-vent kaki, visage tracé en blanc sur la poitrine"></span>
-      <span class="etiquette">Kaki</span>
-    </button>
     <button class="coupevent-carte" type="button" data-model="cv03" data-nom="Coupe-vent — Kaki Visage">
       <span class="visuel"><img src="img/cv-kaki-face.jpg" alt="Coupe-vent kaki, grand visage dessiné sur toute la poitrine"></span>
       <span class="etiquette">Kaki — Visage</span>
+    </button>
+    <button class="coupevent-carte" type="button" data-model="cv01" data-nom="Coupe-vent — Blanc cassé">
+      <span class="visuel"><img src="img/cv-beige.jpg" alt="Coupe-vent blanc cassé, visage tracé en bordeaux sur le cœur"></span>
+      <span class="etiquette">Blanc cassé</span>
     </button>
   </div>
 </section>
@@ -272,9 +276,8 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
 const modeles = {
-  cv01: "Beige, capuche doublée noir. Un visage tracé en fin trait bordeaux sur la poitrine.",
-  cv02: "Kaki, capuche doublée noir. Le même visage, tracé en blanc.",
-  cv03: "Kaki, un visage dessiné en grand format sur toute la poitrine, moitié trait blanc, moitié silhouette noire."
+  cv03: "Kaki, un visage dessiné en grand format sur toute la poitrine, moitié trait blanc, moitié silhouette noire.",
+  cv01: "Blanc cassé, capuche doublée noir. Un visage tracé en fin trait bordeaux, sur le cœur."
 };
 
 function sanitizeEmail(email){
@@ -292,9 +295,11 @@ const erreur = document.getElementById('interetErreur');
 const valider = document.getElementById('interetValider');
 const pied = document.querySelector('#interetTiroir .panier-pied');
 const taillesBtns = document.querySelectorAll('#interetTailles .taille');
+const prixBtns = document.querySelectorAll('#interetPrix .taille');
 
 let modeleActuel = null;
 let tailleChoisie = null;
+let prixChoisi = null;
 
 taillesBtns.forEach(b => b.addEventListener('click', () => {
   taillesBtns.forEach(x => x.setAttribute('aria-pressed','false'));
@@ -302,10 +307,18 @@ taillesBtns.forEach(b => b.addEventListener('click', () => {
   tailleChoisie = b.dataset.taille;
 }));
 
+prixBtns.forEach(b => b.addEventListener('click', () => {
+  prixBtns.forEach(x => x.setAttribute('aria-pressed','false'));
+  b.setAttribute('aria-pressed','true');
+  prixChoisi = Number(b.dataset.prix);
+}));
+
 function ouvrir(model, nom){
   modeleActuel = model;
   tailleChoisie = null;
+  prixChoisi = null;
   taillesBtns.forEach(x => x.setAttribute('aria-pressed','false'));
+  prixBtns.forEach(x => x.setAttribute('aria-pressed','false'));
   emailInput.value = '';
   erreur.style.display = 'none';
   formulaire.style.display = '';
@@ -334,6 +347,7 @@ fond.addEventListener('click', fermer);
 valider.addEventListener('click', async () => {
   const email = emailInput.value.trim();
   if (!tailleChoisie) { erreur.textContent = 'Choisis une taille.'; erreur.style.display = 'block'; return; }
+  if (!prixChoisi) { erreur.textContent = 'Choisis un prix.'; erreur.style.display = 'block'; return; }
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { erreur.textContent = 'Indique une adresse e-mail valide.'; erreur.style.display = 'block'; return; }
   erreur.style.display = 'none';
   valider.textContent = 'Envoi…';
@@ -344,6 +358,7 @@ valider.addEventListener('click', async () => {
       model: modeleActuel,
       email: email,
       size: tailleChoisie,
+      price: prixChoisi,
       createdAt: serverTimestamp()
     }, { merge: true });
     formulaire.style.display = 'none';
